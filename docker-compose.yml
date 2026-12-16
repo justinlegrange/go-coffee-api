@@ -1,0 +1,21 @@
+services:
+  web:
+    image: coffee-api-server
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres
+    restart: always
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: exampleCoffeePassword
+    volumes:
+    - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "db_prod"]
+      interval: 15s
+      timeout: 60s
+      retries: 5
+      start_period: 10s

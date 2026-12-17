@@ -5,6 +5,6 @@ COPY go.mod ./
 RUN go mod download
 
 COPY . .
-RUN go build -v -o /usr/local/bin/coffee-api-server ./...
+RUN go build -v -o /usr/local/bin/go-coffee-api cmd/main.go
 
-CMD ["coffee-api-server"]
+CMD ["go-coffee-api"]

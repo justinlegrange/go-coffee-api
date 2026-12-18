@@ -12,28 +12,25 @@ type Status struct {
 	Status	string
 }
 
-func respondWithJson(w http.ResponseWriter, payload Status) {
+func respondWithJson(w http.ResponseWriter, s any, h int) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, payload)
+	w.WriteHeader(h)
+	json.MarshalWrite(w, s)
 }
 
 func GetIndex(w http.ResponseWriter, r *http.Request) {
-	s := Status{"OK"}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, s)
+	s := Status{"Service up"}
+	respondWithJson(w, s, http.StatusOK)
 }
 
 func GetOrders(w http.ResponseWriter, r *http.Request) {
 	var orders []models.Order
 	if res := models.DB.Find(&orders); res.Error != nil {
 		slog.Warn("[!] Error running GetOrders query", "ERR", res.Error)
+		respondWithJson(w, "There was an error running the query.", http.StatusInternalServerError)
+		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, orders)
+	respondWithJson(w, orders, http.StatusOK)
 }
 
 func GetOrderById(w http.ResponseWriter, r *http.Request) {
@@ -41,11 +38,11 @@ func GetOrderById(w http.ResponseWriter, r *http.Request) {
 	var order models.Order
 	if res := models.DB.First(&order, id); res.Error != nil {
 		slog.Warn("[!] Error retrieving order", "ERR", res.Error)
+		respondWithJson(w, "There was an error finding that order.", http.StatusInternalServerError)
+		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, order)
+	respondWithJson(w, order, http.StatusOK)
 }
 
 func CreateOrder(w http.ResponseWriter, r *http.Request) {
@@ -56,14 +53,15 @@ func CreateOrder(w http.ResponseWriter, r *http.Request) {
 		slog.Info("[*] JSON successfully decoded", "JSON", data)
 	} else if err != nil {
 		slog.Warn("[!] Error unmarshaling JSON", "ERR", err)
+		respondWithJson(w, "There was an error reading the input data.", http.StatusBadRequest)
+		return
 	}
 	if res := models.DB.Create(&data); res.Error != nil {
 		slog.Warn("[!] Error inserting record into DB", "ERR", res.Error)
+		respondWithJson(w, "There was an error creating the order.", http.StatusInternalServerError)
+		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, data)
+	respondWithJson(w, data, http.StatusOK)
 }
 
 func EditOrder(w http.ResponseWriter, r *http.Request) {
@@ -72,25 +70,25 @@ func EditOrder(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
 	if err := json.Unmarshal(body, &data); err != nil {
 		slog.Warn("[!] Unable to unmarshal JSON", "WARN", err)
+		respondWithJson(w, "There was an error reading the input data.", http.StatusBadRequest)
+		return
 	}
 	if res := models.DB.Save(&data); res.Error != nil {
 		slog.Warn("[!] Error updating record", "WARN", res.Error)
+		respondWithJson(w, "There was an error updating the record.", http.StatusInternalServerError)
+		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, data)
+	respondWithJson(w, data, http.StatusOK)
 }
 
 func DeleteOrder(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("orderId")
 	if res := models.DB.Delete(&models.Order{}, id); res.Error != nil {
 		slog.Warn("[!] Error deleting record from DB", "ERR", res.Error)
+		respondWithJson(w, "There was an error deleting the order.", http.StatusInternalServerError)
+		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.MarshalWrite(w, "OK")
+	respondWithJson(w, "Order successfully deleted.", http.StatusOK)
 }
 
 func RegisterRoutes() *http.ServeMux {

@@ -3,7 +3,7 @@ package models
 import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"log"
+	"log/slog"
 )
 
 type Order struct {
@@ -19,7 +19,8 @@ func ConnectDB() {
 	dsn := "host=coffee-postgres port=5432 user=postgres password=exampleCoffeePassword dbname=coffee"
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalln("[!] Failed to connect to the database, quitting")
+		slog.Error("Failed to connect to the database, quitting", "ERR", err)
+		return
 	}
 
 	db.AutoMigrate(&Order{})

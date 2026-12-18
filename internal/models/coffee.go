@@ -1,9 +1,12 @@
 package models
 
 import (
+	"fmt"
+	"log/slog"
+	"os"
+
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"log/slog"
 )
 
 type Order struct {
@@ -16,7 +19,7 @@ type Order struct {
 var DB *gorm.DB
 
 func ConnectDB() {
-	dsn := "host=coffee-postgres port=5432 user=postgres password=exampleCoffeePassword dbname=coffee"
+	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s", os.Getenv("POSTGRES_HOST"), os.Getenv("POSTGRES_PORT"), os.Getenv("POSTGRES_USER"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("POSTGRES_DB"))
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		slog.Error("Failed to connect to the database, quitting", "ERR", err)

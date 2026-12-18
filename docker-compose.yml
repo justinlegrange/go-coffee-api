@@ -3,6 +3,12 @@ services:
     image: coffee-api-server
     ports:
       - 8900:80
+    environment:
+      POSTGRES_PASSWORD: exampleCoffeePassword
+      POSTGRES_USER: postgres
+      POSTGRES_HOST: coffee-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: coffee
     depends_on:
       db:
         condition: service_healthy

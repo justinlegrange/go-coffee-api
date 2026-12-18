@@ -70,6 +70,14 @@ func EditOrder(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteOrder(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("orderId")
+	if res := models.DB.Delete(&models.Order{}, id); res.Error != nil {
+		slog.Warn("[!] Error deleting record from DB", "ERR", res.Error)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.MarshalWrite(w, "OK")
 }
 
 func RegisterRoutes() *http.ServeMux {

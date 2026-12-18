@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "id": 22,
+        "id": 3,
         "size": "X-Large",
         "drink_name": "Iced Mocha Deluxe Triple Blaster",
         "customer_name": "John McJohn, caffeine addict"

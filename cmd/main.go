@@ -2,15 +2,13 @@ package main
 
 import (
 	"log"
-	"fmt"
+	"log/slog"
 	"net/http"
 	"github.com/justinlegrange/go-coffee-api/internal/controllers"
 	"github.com/justinlegrange/go-coffee-api/internal/models"
 )
 
 func main() {
-	fmt.Println("[+] Main thread starting")
-
 	mux := controllers.RegisterRoutes()
 	models.ConnectDB()
 
@@ -18,5 +16,6 @@ func main() {
 		Addr: ":http",
 		Handler: mux,
 	}
+	slog.Info("[*] Server starting", "ADDR", s.Addr)
 	log.Fatal(s.ListenAndServe())
 }

@@ -1,9 +1,8 @@
 package controllers
 
 import (
-	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"encoding/json/v2"
 	"github.com/justinlegrange/go-coffee-api/internal/models"
@@ -29,7 +28,7 @@ func GetIndex(w http.ResponseWriter, r *http.Request) {
 func GetOrders(w http.ResponseWriter, r *http.Request) {
 	var orders []models.Order
 	if res := models.DB.Find(&orders); res.Error != nil {
-		log.Fatalln("[!] Error running GetOrders query: %s", res.Error)
+		slog.Warn("[!] Error running GetOrders query", "ERR", res.Error)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -41,7 +40,7 @@ func GetOrderById(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("orderId")
 	var order models.Order
 	if res := models.DB.First(&order, id); res.Error != nil {
-		log.Fatal(res.Error)
+		slog.Warn("[!] Error retrieving order", "ERR", res.Error)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -54,12 +53,12 @@ func CreateOrder(w http.ResponseWriter, r *http.Request) {
 	var data models.Order
 	body, _ := io.ReadAll(r.Body)
 	if err := json.Unmarshal(body, &data); err == io.EOF {
-		fmt.Println("[*] JSON successfully decoded")
+		slog.Info("[*] JSON successfully decoded", "JSON", data)
 	} else if err != nil {
-		log.Fatal(err)
+		slog.Warn("[!] Error unmarshaling JSON", "ERR", err)
 	}
 	if res := models.DB.Create(&data); res.Error != nil {
-		log.Fatalln("[!] Error inserting record into DB: %s", res.Error)
+		slog.Warn("[!] Error inserting record into DB", "ERR", res.Error)
 	}
 
 	w.Header().Set("Content-Type", "application/json")

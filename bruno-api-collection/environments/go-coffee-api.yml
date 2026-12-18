@@ -1,0 +1,8 @@
+name: go-coffee-api
+variables:
+  - name: baseURL
+    value: 127.0.0.1
+    description: ""
+  - name: port
+    value: "8900"
+    description: ""

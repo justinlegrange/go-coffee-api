@@ -1,15 +1,15 @@
 package controllers
 
 import (
+	"encoding/json/v2"
+	"github.com/justinlegrange/go-coffee-api/internal/models"
 	"io"
 	"log/slog"
 	"net/http"
-	"encoding/json/v2"
-	"github.com/justinlegrange/go-coffee-api/internal/models"
 )
 
 type Status struct {
-	Status	string
+	Status string
 }
 
 func respondWithJson(w http.ResponseWriter, s any, h int) {

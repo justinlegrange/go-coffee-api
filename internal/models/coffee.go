@@ -1,15 +1,15 @@
 package models
 
 import (
-	"log"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"log"
 )
 
 type Order struct {
-	ID   int    `json:"id" gorm:"primary_key"`
-	Size string `json:"size"`
-	DrinkName string `json:"drink_name"`
+	ID           int    `json:"id" gorm:"primary_key"`
+	Size         string `json:"size"`
+	DrinkName    string `json:"drink_name"`
 	CustomerName string `json:"customer_name"`
 }
 

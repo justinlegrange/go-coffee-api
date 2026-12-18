@@ -1,11 +1,11 @@
 package main
 
 import (
+	"github.com/justinlegrange/go-coffee-api/internal/controllers"
+	"github.com/justinlegrange/go-coffee-api/internal/models"
 	"log"
 	"log/slog"
 	"net/http"
-	"github.com/justinlegrange/go-coffee-api/internal/controllers"
-	"github.com/justinlegrange/go-coffee-api/internal/models"
 )
 
 func main() {
@@ -13,7 +13,7 @@ func main() {
 	models.ConnectDB()
 
 	s := &http.Server{
-		Addr: ":http",
+		Addr:    ":http",
 		Handler: mux,
 	}
 	slog.Info("[*] Server starting", "ADDR", s.Addr)

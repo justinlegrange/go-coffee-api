@@ -13,12 +13,14 @@ services:
     hostname: coffee-postgres
     restart: always
     shm_size: 128mb
+    user: postgres
     environment:
       POSTGRES_PASSWORD: exampleCoffeePassword
+      POSTGRES_USER: postgres
     volumes:
     - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready", "-d", "db_prod"]
+      test: ["CMD-SHELL", "pg_isready", "-U", "postgres"]
       interval: 15s
       timeout: 60s
       retries: 5

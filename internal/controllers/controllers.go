@@ -67,6 +67,19 @@ func CreateOrder(w http.ResponseWriter, r *http.Request) {
 }
 
 func EditOrder(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	data := models.Order{}
+	body, _ := io.ReadAll(r.Body)
+	if err := json.Unmarshal(body, &data); err != nil {
+		slog.Warn("[!] Unable to unmarshal JSON", "WARN", err)
+	}
+	if res := models.DB.Save(&data); res.Error != nil {
+		slog.Warn("[!] Error updating record", "WARN", res.Error)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.MarshalWrite(w, data)
 }
 
 func DeleteOrder(w http.ResponseWriter, r *http.Request) {

@@ -16,13 +16,12 @@ type Order struct {
 var DB *gorm.DB
 
 func ConnectDB() {
-	dsn := "host=localhost port=5432 user=postgres password=exampleCoffeePassword dbname=coffee"
+	dsn := "host=coffee-postgres port=5432 user=postgres password=exampleCoffeePassword dbname=coffee"
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatalln("[!] Failed to connect to the database, quitting")
 	}
 
 	db.AutoMigrate(&Order{})
-
 	DB = db
 }

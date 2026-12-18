@@ -9,6 +9,8 @@ services:
 
   db:
     image: postgres
+    container_name: coffee-postgres
+    hostname: coffee-postgres
     restart: always
     shm_size: 128mb
     environment:
